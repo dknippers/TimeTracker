@@ -1,12 +1,4 @@
-<script setup>
-const props = defineProps({
-  name: {
-    type: String,
-    required: true,
-  },
-});
-
-const icons = {
+export const icons = {
   "fa-play": {
     viewBox: "0 0 448 512",
     path: "M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z",
@@ -45,22 +37,26 @@ const icons = {
   },
 };
 
-const icon = icons[props.name];
-</script>
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-<template>
-  <svg v-if="icon" class="icon" aria-hidden="true" focusable="false" role="img" xmlns="http://www.w3.org/2000/svg" :viewBox="icon.viewBox">
-    <path fill="currentColor" :d="icon.path" />
-  </svg>
-</template>
+export function createIcon(name) {
+  const icon = icons[name];
+  if (!icon) {
+    return null;
+  }
 
-<style scoped>
-.icon {
-  display: inline-block;
-  font-size: inherit;
-  height: 1em;
-  width: 1em;
-  overflow: visible;
-  vertical-align: -0.125em;
+  const svg = document.createElementNS(SVG_NAMESPACE, "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("xmlns", SVG_NAMESPACE);
+  svg.setAttribute("viewBox", icon.viewBox);
+
+  const path = document.createElementNS(SVG_NAMESPACE, "path");
+  path.setAttribute("fill", "currentColor");
+  path.setAttribute("d", icon.path);
+  svg.appendChild(path);
+
+  return svg;
 }
-</style>
