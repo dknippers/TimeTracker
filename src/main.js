@@ -14,6 +14,9 @@ state.onUpdate = render.renderAll;
 render.init(root);
 render.renderAll();
 
+// Flush any debounced save that is still pending when the page goes away.
+window.addEventListener("pagehide", () => state.save());
+
 // App-level events (delegated: the top bar is rebuilt on every data change)
 root.addEventListener("keyup", ev => {
   if (ev.key === "Enter" && ev.target instanceof Element && ev.target.classList.contains("new-task")) {

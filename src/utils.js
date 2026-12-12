@@ -53,7 +53,11 @@ function saveToStorage(key, value) {
     return;
   }
 
-  window.localStorage.setItem(key, JSON.stringify(value));
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function getFromStorage(key) {
@@ -62,17 +66,17 @@ function getFromStorage(key) {
   }
 
   try {
-    var value = window.localStorage.getItem(key);
+    const value = window.localStorage.getItem(key);
     return JSON.parse(value);
   } catch (err) {
     console.error(err);
+    return null;
   }
 }
 
-function runIfFn(fn, thisArg) {
+function runIfFn(fn) {
   if (typeof fn === "function") {
-    var args = [].slice.apply(arguments).slice(2);
-    fn.apply(thisArg, args);
+    fn();
   }
 }
 
@@ -159,10 +163,10 @@ function formatTimestamp(timestamp, outputIfInvalid) {
 
   const date = new Date(timestamp);
 
-  var hours = date.getHours();
-  var minutes = date.getMinutes();
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
 
-  return zeropad(hours, 2) + ":" + zeropad(minutes, 2);
+  return `${zeropad(hours, 2)}:${zeropad(minutes, 2)}`;
 }
 
 function sort(array, selector) {

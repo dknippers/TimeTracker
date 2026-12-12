@@ -146,19 +146,20 @@ function getTaskDuration(task, currentNow = now) {
   return utils.computeTaskDuration(task, currentNow);
 }
 
-function getAncestors(task, cache = {}) {
-  const parent = tasksById[task.parentId];
-  if (parent == null) {
-    return [];
+function getAncestors(task) {
+  const ancestors = [];
+  const visited = new Set();
+  let parentId = task.parentId;
+  while (parentId != null && !visited.has(parentId)) {
+    visited.add(parentId);
+    const parent = tasksById[parentId];
+    if (parent == null) {
+      break;
+    }
+    ancestors.push(parent);
+    parentId = parent.parentId;
   }
-  if (cache[task.id] != null) {
-    return cache[task.id];
-  }
-  if (parent != null) {
-    const ancestors = [parent, ...getAncestors(parent, cache)];
-    cache[task.id] = ancestors;
-    return ancestors;
-  }
+  return ancestors;
 }
 
 function isAncestor(taskA, taskB) {
@@ -291,20 +292,19 @@ function removeTask(id) {
 }
 
 function removeTaskInternal(id) {
-  if (!tasksById[id]) {
+  const task = tasksById[id];
+  if (task == null) {
     return;
   }
   delete tasksById[id];
-  const subTasks = getTasksByParentId()[id];
-  if (Array.isArray(subTasks)) {
-    for (const subTask of subTasks) {
-      removeTaskInternal(subTask.id);
+  for (const other of Object.values(tasksById)) {
+    if (other.parentId === id) {
+      removeTaskInternal(other.id);
     }
   }
-  const timeslots = getTimeslotsByTask()[id];
-  if (Array.isArray(timeslots)) {
-    for (const timeslot of timeslots) {
-      delete timeslotsById[timeslot.id];
+  for (const [timeslotId, timeslot] of Object.entries(timeslotsById)) {
+    if (timeslot.taskId === id) {
+      delete timeslotsById[timeslotId];
     }
   }
 }
@@ -433,7 +433,15 @@ function showConfirmation({ text, ok, always, cancel, posY, okText = "Yes", canc
 }
 
 function clearConfirmation() {
-  Object.keys(confirmation).forEach(key => (confirmation[key] = null));
+  confirmation = {
+    ok: null,
+    okText: null,
+    cancel: null,
+    cancelText: null,
+    text: null,
+    always: null,
+    posY: null,
+  };
   notify();
 }
 

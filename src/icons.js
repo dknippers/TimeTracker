@@ -39,17 +39,26 @@ export const icons = {
 
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
-export function createIcon(name) {
-  const icon = icons[name];
-  if (!icon) {
-    return null;
-  }
+const templates = new Map();
 
+export function createIcon(name) {
+  let template = templates.get(name);
+  if (template == null) {
+    const icon = icons[name];
+    if (!icon) {
+      return null;
+    }
+    template = buildIcon(icon);
+    templates.set(name, template);
+  }
+  return template.cloneNode(true);
+}
+
+function buildIcon(icon) {
   const svg = document.createElementNS(SVG_NAMESPACE, "svg");
   svg.setAttribute("class", "icon");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
-  svg.setAttribute("role", "img");
   svg.setAttribute("xmlns", SVG_NAMESPACE);
   svg.setAttribute("viewBox", icon.viewBox);
 

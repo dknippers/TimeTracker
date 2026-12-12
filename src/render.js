@@ -134,6 +134,7 @@ function onRootDragLeave(ev) {
 }
 
 function onRootDrop(ev) {
+  ev.preventDefault();
   rootEl.classList.remove("dropzone");
   const timeslotId = ev.dataTransfer.getData("timeslotId");
   if (timeslotId || hasTimeslotPayload(ev)) {
@@ -143,6 +144,30 @@ function onRootDrop(ev) {
 }
 
 // Full rebuild
+
+// Forget component-local state of tasks/timeslots that no longer exist.
+function pruneLocalState() {
+  for (const id of mountedTaskIds) {
+    if (!taskElsById.has(id)) {
+      mountedTaskIds.delete(id);
+    }
+  }
+  for (const id of editingTaskIds) {
+    if (!taskElsById.has(id)) {
+      editingTaskIds.delete(id);
+    }
+  }
+  for (const id of collapsedByTaskId.keys()) {
+    if (!taskElsById.has(id)) {
+      collapsedByTaskId.delete(id);
+    }
+  }
+  for (const id of timeslotEdits.keys()) {
+    if (!timeslotElsById.has(id)) {
+      timeslotEdits.delete(id);
+    }
+  }
+}
 
 export function renderAll() {
   if (rootEl == null) {
@@ -178,27 +203,7 @@ export function renderAll() {
 
   rootEl.replaceChildren(fragment);
 
-  // Forget component-local state of tasks/timeslots that no longer exist.
-  for (const id of mountedTaskIds) {
-    if (!taskElsById.has(id)) {
-      mountedTaskIds.delete(id);
-    }
-  }
-  for (const id of editingTaskIds) {
-    if (!taskElsById.has(id)) {
-      editingTaskIds.delete(id);
-    }
-  }
-  for (const id of collapsedByTaskId.keys()) {
-    if (!taskElsById.has(id)) {
-      collapsedByTaskId.delete(id);
-    }
-  }
-  for (const id of timeslotEdits.keys()) {
-    if (!timeslotElsById.has(id)) {
-      timeslotEdits.delete(id);
-    }
-  }
+  pruneLocalState();
 
   const newTaskInput = rootEl.querySelector(".new-task");
   if (newTaskInput != null) {
@@ -787,7 +792,7 @@ function positionDialog(wrapper, config) {
 
   let top;
   if (rearrangeable) {
-    top = config.posY - dialog.clientHeight / 2;
+    top = config.posY - dialogRect.height / 2;
     const bottom = top + dialogRect.height;
     if (top < minMargin) {
       top = minMargin;
@@ -795,7 +800,7 @@ function positionDialog(wrapper, config) {
       top = viewport.height - minMargin - dialogRect.height;
     }
   } else {
-    top = viewport.height / 2 - dialog.clientHeight / 2;
+    top = viewport.height / 2 - dialogRect.height / 2;
   }
 
   dialog.style.position = "absolute";
